@@ -74,17 +74,35 @@ const createNote = async (req, res) => {
     }
 };
 
-// Update a note
+
 const updateNote = async (req, res) => {
     try {
+        const {
+            title,
+            description,
+            notes,
+            category,
+            referenceLink,
+            authorName
+        } = req.body;
+
         const updatedNote = await Note.findOneAndUpdate(
             {
                 _id: req.params.id,
                 user: req.user
             },
-            { $set: req.body },
             {
-                new: true,
+                $set: {
+                    title,
+                    description,
+                    notes,
+                    category,
+                    referenceLink,
+                    authorName
+                }
+            },
+            {
+                returnDocument: "after",
                 runValidators: true
             }
         );
@@ -101,11 +119,13 @@ const updateNote = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({
+            message: error.message
+        });
     }
 };
 
-// Delete a note
+
 const deleteNote = async (req, res) => {
     try {
         const deletedNote = await Note.findOneAndDelete({

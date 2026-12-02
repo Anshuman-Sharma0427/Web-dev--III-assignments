@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure Connect Chat</title>
+</head>
+<body>
+    <h2>Real-Time Chat</h2>
+
+    <input type="text" id="message" placeholder="Enter your message">
+    <button onclick="sendMessage()">Send</button>
+
+    <ul id="messages"></ul>
+
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+        const socket = io("http://localhost:3000");
+
+        function sendMessage() {
+            const input = document.getElementById("message");
+            const message = input.value;
+
+            if (message.trim() !== "") {
+                socket.emit("chatMessage", message);
+                input.value = "";
+            }
+        }
+
+        socket.on("chatMessage", (message) => {
+            const li = document.createElement("li");
+            li.textContent = message;
+            document.getElementById("messages").appendChild(li);
+        });
+    </script>
+</body>
+</html>
