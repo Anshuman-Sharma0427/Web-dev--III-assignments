@@ -2,10 +2,12 @@
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const event = require("../events/event");
 
 // Signup
 const signup = async (req, res) => {
     try {
+        event.emit("apicount");
         const { name, email, password } = req.body;
 
         if (!name || !email || !password) {
@@ -70,6 +72,7 @@ const signup = async (req, res) => {
 // Login
 const login = async (req, res) => {
     try {
+        event.emit("apicount");
         const { email, password } = req.body;
 
         if (!email || !password) {

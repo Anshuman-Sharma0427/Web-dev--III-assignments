@@ -1,39 +1,47 @@
+require("dotenv").config();
 
-require('dotenv').config();
+const http = require("http");
+const { Server } = require("socket.io");
 
-const http = require('http');
-const { Server } = require('socket.io');
-
-const app = require('./index');
-const connectDB = require('./config/db');
+const app = require("./index");
+const connectDB = require("./config/db");
 
 const server = http.createServer(app);
 
 const io = new Server(server, {
     cors: {
-        origin: '*'
+        origin: "http://localhost:5173",
+        credentials: true
     }
 });
 
-connectDB();
+io.on("connection", (socket) => {
+    console.log("User connected:", socket.id);
 
-io.on('connection', (socket) => {
-    console.log('User connected:', socket.id);
+    socket.on("chatMessage", (message) => {
+        console.log("Message received:", message);
 
-    socket.on('chatMessage', (message) => {
-        console.log('Message received:', message);
-
-        io.emit('chatMessage', message);
+        io.emit("chatMessage", message);
     });
 
-    socket.on('disconnect', () => {
-        console.log('User disconnected:', socket.id);
+    socket.on("disconnect", () => {
+        console.log("User disconnected:", socket.id);
     });
 });
 
-const PORT = process.env.PORT || 3000;
+const startServer = async () => {
+    try {
+        await connectDB();
 
-server.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+        const PORT = process.env.PORT || 3000;
 
+        server.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error("Server startup failed:", error);
+        process.exit(1);
+    }
+};
+
+startServer();
